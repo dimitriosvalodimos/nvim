@@ -2,29 +2,38 @@ local g, opt = vim.g, vim.opt
 
 g.localmapleader = ","
 g.mapleader = " "
-g.netrw_banner = 0
 
 opt.autocomplete = true
-opt.autoindent = true
-opt.autoread = true
-opt.backup = false
-opt.clipboard = "unnamedplus"
+opt.autocompletedelay = 100
+opt.breakindent = true
 opt.cmdheight = 0
 opt.colorcolumn = "80"
-opt.completeopt = { "fuzzy", "menu", "menuone", "noinsert", "popup", "preview" }
+opt.completeopt = { "menu", "menuone", "noselect", "fuzzy", "popup" }
 opt.confirm = true
 opt.copyindent = true
 opt.cursorline = true
-opt.diffopt:append("linematch:60")
+opt.diffopt:append("linematch:80")
 opt.foldenable = false
+opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+opt.foldlevel = 99
+opt.foldmethod = "expr"
+opt.grepformat = "%f:%l:%c:%m"
 opt.grepprg = "rg --vimgrep --smart-case --hidden --glob '!node_modules' --glob '!.git' --glob '!dist' --glob '!build'"
 opt.ignorecase = true
-opt.incsearch = true
+opt.inccommand = "split"
 opt.infercase = true
+opt.jumpoptions = "stack"
+opt.laststatus = 3
+opt.linebreak = true
 opt.list = true
-opt.matchpairs = "<:>,(:),{:},[:],=:;"
+opt.listchars = {
+	tab = "│ ",
+	lead = "·",
+	trail = "·",
+	nbsp = "␣",
+}
+opt.matchpairs = "<:>,(:),{:},[:]"
 opt.number = true
-opt.path:append("**")
 opt.preserveindent = true
 opt.pumborder = "single"
 opt.pumheight = 8
@@ -32,11 +41,10 @@ opt.relativenumber = true
 opt.scrolloff = 8
 opt.shiftround = true
 opt.shiftwidth = 0
-opt.showmatch = true
+opt.showbreak = "↪ "
 opt.sidescrolloff = 8
 opt.signcolumn = "yes"
 opt.smartcase = true
-opt.smartindent = true
 opt.smarttab = true
 opt.smoothscroll = true
 opt.softtabstop = -1
@@ -51,9 +59,10 @@ opt.termguicolors = true
 opt.title = true
 opt.undofile = true
 opt.undolevels = 10000
-opt.wildignore:append({"*/node_modules/*", "*/dist/*", "*/build/*", "*/target/*", "*/.git/*"})
-opt.wildmenu = true
+opt.updatetime = 200
+opt.wildignore:append({ "*/node_modules/*", "*/dist/*", "*/build/*", "*/target/*", "*/.git/*" })
 opt.wildmode = "longest:full,full"
+opt.wildoptions:append("fuzzy")
 opt.winborder = "single"
 opt.wrap = false
 opt.writebackup = false
@@ -63,18 +72,247 @@ vim.cmd("packadd cfilter")
 vim.cmd("packadd nohlsearch")
 vim.cmd("packadd nvim.difftool")
 
-vim.keymap.set({ "i", "n" }, "<Down>", "<Nop>")
-vim.keymap.set({ "i", "n" }, "<Left>", "<Nop>")
-vim.keymap.set({ "i", "n" }, "<Right>", "<Nop>")
-vim.keymap.set({ "i", "n" }, "<Up>", "<Nop>")
-
-vim.keymap.set('n', '-', '<Plug>(nvim-dir-up)')
--- vim.api.nvim_clear_autocmds({ group = 'nvim.snippet', buffer = 0 })
-vim.keymap.set("n", "<leader>g", function()
-    vim.cmd("silent grep! " .. vim.fn.input("Grep > "))
-    vim.cmd("copen")
-end)
+local gh = function(repo)
+	return "https://github.com/" .. repo
+end
 
 vim.cmd("colorscheme catppuccin")
 
-require("config.lsp")
+vim.api.nvim_create_autocmd("PackChanged", {
+	callback = function(ev)
+		local name = ev.data.spec.name
+		local kind = ev.data.kind
+		if kind ~= "install" and kind ~= "update" then
+			return
+		end
+		if name == "nvim-treesitter" then
+			if not ev.data.active then
+				vim.cmd.packadd("nvim-treesitter")
+			end
+			vim.cmd("TSUpdate")
+			return
+		end
+	end,
+})
+
+--------------
+--- syntax ---
+--------------
+vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
+local function treesitter_try_attach(buf, language)
+	if not vim.api.nvim_buf_is_loaded(buf) then
+		return
+	end
+	if vim.treesitter.language.get_lang(vim.bo[buf].filetype) ~= language then
+		return
+	end
+	if not vim.treesitter.language.add(language) then
+		return
+	end
+	vim.treesitter.start(buf, language)
+	if vim.treesitter.query.get(language, "indents") then
+		vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+	end
+end
+local parsers = {
+	"bash",
+	"css",
+	"diff",
+	"fish",
+	"gleam",
+	"html",
+	"javascript",
+	"jsdoc",
+	"json",
+	"json5",
+	"lua",
+	"luadoc",
+	"markdown",
+	"markdown_inline",
+	"query",
+	"regex",
+	"sql",
+	"tsx",
+	"typescript",
+	"vim",
+	"vimdoc",
+}
+local ts = require("nvim-treesitter")
+ts.install(parsers)
+local available_parsers = ts.get_available()
+vim.api.nvim_create_autocmd("FileType", {
+	callback = function(args)
+		local buf, filetype = args.buf, args.match
+		local language = vim.treesitter.language.get_lang(filetype)
+		if not language then
+			return
+		end
+		local installed_parsers = ts.get_installed("parsers")
+		if vim.tbl_contains(installed_parsers, language) then
+			treesitter_try_attach(buf, language)
+		elseif vim.tbl_contains(available_parsers, language) then
+			ts.install(language):await(vim.schedule_wrap(function(err, success)
+				if err or not success then
+					return
+				end
+				treesitter_try_attach(buf, language)
+			end))
+		else
+			treesitter_try_attach(buf, language)
+		end
+	end,
+})
+
+-----------
+--- lsp ---
+-----------
+vim.pack.add({ { src = gh("neovim/nvim-lspconfig") } })
+local servers = {
+	"biome",
+	"codebook",
+	"css_variables",
+	"cssls",
+	"cssmodules_ls",
+	"eslint",
+	"gleam",
+	"html",
+	"jsonls",
+	"lua_ls",
+	"sqls",
+	"stylelint_lsp",
+	"tsc",
+}
+vim.api.nvim_create_autocmd("LspAttach", {
+	callback = function(ev)
+		local client = vim.lsp.get_client_by_id(ev.data.client_id)
+		local opts = { buffer = ev.buf }
+		vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+		if client:supports_method("textDocument/completion") then
+			vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+		end
+	end,
+})
+vim.diagnostic.config({
+	virtual_text = { current_line = true },
+	severity_sort = true,
+	float = { border = "single", source = true },
+})
+vim.lsp.enable(servers)
+vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float)
+vim.keymap.set("n", "<leader>x", vim.diagnostic.setloclist)
+vim.keymap.set("i", "<C-Space>", vim.lsp.completion.get)
+vim.keymap.set("n", "<leader>i", function()
+	local enabled = vim.lsp.inlay_hint.is_enabled({
+		bufnr = 0,
+	})
+	vim.lsp.inlay_hint.enable(not enabled, {
+		bufnr = 0,
+	})
+end)
+
+------------------
+--- formatting ---
+------------------
+vim.pack.add({ { src = gh("stevearc/conform.nvim") } })
+require("conform").setup({
+	formatters = { biome = { require_cwd = true } },
+	formatters_by_ft = {
+		lua = { "stylua" },
+		gleam = { "gleam" },
+		javascript = { "biome", "prettier", stop_after_first = true },
+		javascriptreact = { "biome", "prettier", stop_after_first = true },
+		typescript = { "biome", "prettier", stop_after_first = true },
+		typescriptreact = { "biome", "prettier", stop_after_first = true },
+		json = { "biome", "prettier", stop_after_first = true },
+		jsonc = { "biome", "prettier", stop_after_first = true },
+		css = { "prettier" },
+		html = { "prettier" },
+		markdown = { "prettier" },
+	},
+	default_format_opts = { lsp_format = "fallback" },
+	format_on_save = { timeout_ms = 1000 },
+})
+
+----------------
+--- filetree ---
+----------------
+vim.pack.add({ { src = gh("stevearc/oil.nvim") } })
+require("oil").setup({
+	default_file_explorer = true,
+	columns = {},
+	view_options = {
+		show_hidden = true,
+	},
+})
+vim.keymap.set("n", "-", "<cmd>Oil<cr>")
+
+-----------
+--- git ---
+-----------
+vim.pack.add({ { src = gh("lewis6991/gitsigns.nvim") } })
+require("gitsigns").setup({
+	on_attach = function(bufnr)
+		local gs = require("gitsigns")
+		local function map(lhs, rhs, desc)
+			vim.keymap.set("n", lhs, rhs, {
+				buffer = bufnr,
+				desc = desc,
+			})
+		end
+		map("]h", function()
+			gs.nav_hunk("next")
+		end, "Next hunk")
+		map("[h", function()
+			gs.nav_hunk("prev")
+		end, "Previous hunk")
+		map("<leader>hs", gs.stage_hunk, "Stage hunk")
+		map("<leader>hr", gs.reset_hunk, "Reset hunk")
+		map("<leader>hp", gs.preview_hunk, "Preview hunk")
+		map("<leader>hb", function()
+			gs.blame_line({ full = true })
+		end, "Blame line")
+		map("<leader>hd", gs.diffthis, "Diff buffer")
+	end,
+})
+
+-------------
+--- utils ---
+-------------
+vim.keymap.set("x", "v", vim.fn.maparg("an", "x", false, true).callback)
+vim.keymap.set("x", "V", vim.fn.maparg("in", "x", false, true).callback)
+vim.pack.add({ { src = gh("nvim-mini/mini.ai") }, { src = gh("nvim-mini/mini.surround") } })
+require("mini.ai").setup()
+require("mini.surround").setup()
+
+--------------
+--- finder ---
+--------------
+vim.pack.add({ { src = gh("nvim-mini/mini.pick") } })
+require("mini.pick").setup({ options = { use_cache = true } })
+vim.ui.select = MiniPick.ui_select
+local grep_globs = {
+	"!node_modules/**",
+	"!dist/**",
+	"!build/**",
+	"!target/**",
+	"!.git/**",
+}
+vim.keymap.set("n", "<leader>ff", "<cmd>Pick files<cr>")
+vim.keymap.set("n", "<leader>fg", function()
+	MiniPick.builtin.grep_live({ tool = "rg", globs = grep_globs })
+end)
+vim.keymap.set("n", "<leader>fb", "<cmd>Pick buffers<cr>")
+vim.keymap.set("n", "<leader>fh", "<cmd>Pick help<cr>")
+vim.keymap.set("n", "<leader>fr", "<cmd>Pick resume<cr>")
+vim.keymap.set("n", "<leader>fw", function()
+	MiniPick.builtin.grep({ tool = "rg", globs = grep_globs, pattern = vim.fn.expand("<cword>"), method = "plain" })
+end)
+
+--------------------------
+--- general keymapping ---
+--------------------------
+vim.keymap.set({ "i", "n" }, "<Up>", "<Nop>")
+vim.keymap.set({ "i", "n" }, "<Down>", "<Nop>")
+vim.keymap.set({ "i", "n" }, "<Left>", "<Nop>")
+vim.keymap.set({ "i", "n" }, "<Right>", "<Nop>")
+vim.keymap.set("n", "<leader>q", "<cmd>copen<cr>")
