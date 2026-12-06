@@ -3,12 +3,10 @@ local g, opt = vim.g, vim.opt
 g.localmapleader = ","
 g.mapleader = " "
 
-opt.autocomplete = true
-opt.autocompletedelay = 100
 opt.breakindent = true
 opt.cmdheight = 0
-opt.colorcolumn = "80"
 opt.completeopt = { "menu", "menuone", "noselect", "fuzzy", "popup" }
+opt.clipboard:append("unnamedplus")
 opt.confirm = true
 opt.copyindent = true
 opt.cursorline = true
@@ -70,13 +68,14 @@ opt.writebackup = false
 require("vim._core.ui2").enable()
 vim.cmd("packadd cfilter")
 vim.cmd("packadd nohlsearch")
+vim.cmd("packadd matchit")
 vim.cmd("packadd nvim.difftool")
 
 local gh = function(repo)
 	return "https://github.com/" .. repo
 end
 
-vim.cmd("colorscheme catppuccin")
+vim.cmd("colorscheme retrobox")
 
 vim.api.nvim_create_autocmd("PackChanged", {
 	callback = function(ev)
@@ -163,6 +162,20 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+------------------
+--- completion ---
+------------------
+vim.pack.add({ { src = gh("Saghen/blink.cmp"), version = "v1.10.2" } })
+local blink = require("blink.cmp")
+blink.setup({
+
+	completion = {
+		menu = { border = "single" },
+		documentation = { window = { border = "single" } },
+	},
+	signature = { window = { border = "single" } },
+})
+
 -----------
 --- lsp ---
 -----------
@@ -184,12 +197,7 @@ local servers = {
 }
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(ev)
-		local client = vim.lsp.get_client_by_id(ev.data.client_id)
-		local opts = { buffer = ev.buf }
-		vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-		if client:supports_method("textDocument/completion") then
-			vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-		end
+		vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf })
 	end,
 })
 vim.diagnostic.config({
@@ -198,6 +206,8 @@ vim.diagnostic.config({
 	float = { border = "single", source = true },
 })
 vim.lsp.enable(servers)
+local capabilities = blink.get_lsp_capabilities()
+vim.lsp.config("*", { capabilities = capabilities })
 vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float)
 vim.keymap.set("n", "<leader>x", vim.diagnostic.setloclist)
 vim.keymap.set("i", "<C-Space>", vim.lsp.completion.get)
@@ -308,6 +318,26 @@ vim.keymap.set("n", "<leader>fw", function()
 	MiniPick.builtin.grep({ tool = "rg", globs = grep_globs, pattern = vim.fn.expand("<cword>"), method = "plain" })
 end)
 
+-----------------------
+--- better quickfix ---
+-----------------------
+vim.pack.add({ { src = gh("kevinhwang91/nvim-bqf") } })
+local ts = require("bqf.preview.treesitter")
+ts.attach = function()
+	return false
+end
+ts.tryAttach = function()
+	return false
+end
+require("bqf").setup({ preview = { border = "single", winblend = 0 } })
+
+---------------------
+--- keymap helper ---
+---------------------
+vim.pack.add({ { src = gh("folke/which-key.nvim") } })
+local wk = require("which-key")
+wk.setup({ preset = "helix" })
+
 --------------------------
 --- general keymapping ---
 --------------------------
@@ -316,3 +346,9 @@ vim.keymap.set({ "i", "n" }, "<Down>", "<Nop>")
 vim.keymap.set({ "i", "n" }, "<Left>", "<Nop>")
 vim.keymap.set({ "i", "n" }, "<Right>", "<Nop>")
 vim.keymap.set("n", "<leader>q", "<cmd>copen<cr>")
+
+vim.api.nvim_create_autocmd("TextYankPost", {
+	callback = function()
+		vim.hl.hl_op({ higroup = "IncSearch", timeout = 500 })
+	end,
+})
