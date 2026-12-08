@@ -9,6 +9,10 @@
       "rev": "016802de402556da54c36bd7359b441266b01cdd",
       "src": "https://github.com/stevearc/conform.nvim"
     },
+    "fzf-lua": {
+      "rev": "ab9617d6f61075aec53d648416d61aa9c0b1f8cf",
+      "src": "https://github.com/ibhagwan/fzf-lua"
+    },
     "gitsigns.nvim": {
       "rev": "8ea60d7e3a4379bc1700231d4e5c8869175a6967",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
@@ -17,9 +21,13 @@
       "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
       "src": "https://github.com/nvim-mini/mini.ai"
     },
-    "mini.pick": {
-      "rev": "da1e0a2ffc88e25a69261624668f11b48268146b",
-      "src": "https://github.com/nvim-mini/mini.pick"
+    "mini.bracketed": {
+      "rev": "0c8803dc9e0714bbe96c2af60463511bd030eca7",
+      "src": "https://github.com/nvim-mini/mini.bracketed"
+    },
+    "mini.pairs": {
+      "rev": "e332261859814c307e72458222070f84b6d6f4e8",
+      "src": "https://github.com/nvim-mini/mini.pairs"
     },
     "mini.surround": {
       "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",

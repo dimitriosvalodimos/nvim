@@ -94,6 +94,12 @@ vim.api.nvim_create_autocmd("PackChanged", {
 	end,
 })
 
+---------------------
+--- keymap helper ---
+---------------------
+vim.pack.add({ { src = gh("folke/which-key.nvim") } })
+local wk = require("which-key")
+
 --------------
 --- syntax ---
 --------------
@@ -290,33 +296,41 @@ require("gitsigns").setup({
 -------------
 vim.keymap.set("x", "v", vim.fn.maparg("an", "x", false, true).callback)
 vim.keymap.set("x", "V", vim.fn.maparg("in", "x", false, true).callback)
-vim.pack.add({ { src = gh("nvim-mini/mini.ai") }, { src = gh("nvim-mini/mini.surround") } })
+vim.pack.add({
+	{ src = gh("nvim-mini/mini.ai") },
+	{ src = gh("nvim-mini/mini.bracketed") },
+	{ src = gh("nvim-mini/mini.pairs") },
+	{ src = gh("nvim-mini/mini.surround") },
+})
 require("mini.ai").setup()
+require("mini.bracketed").setup()
+require("mini.pairs").setup()
 require("mini.surround").setup()
 
 --------------
 --- finder ---
 --------------
-vim.pack.add({ { src = gh("nvim-mini/mini.pick") } })
-require("mini.pick").setup({ options = { use_cache = true } })
-vim.ui.select = MiniPick.ui_select
-local grep_globs = {
-	"!node_modules/**",
-	"!dist/**",
-	"!build/**",
-	"!target/**",
-	"!.git/**",
-}
-vim.keymap.set("n", "<leader>ff", "<cmd>Pick files<cr>")
-vim.keymap.set("n", "<leader>fg", function()
-	MiniPick.builtin.grep_live({ tool = "rg", globs = grep_globs })
-end)
-vim.keymap.set("n", "<leader>fb", "<cmd>Pick buffers<cr>")
-vim.keymap.set("n", "<leader>fh", "<cmd>Pick help<cr>")
-vim.keymap.set("n", "<leader>fr", "<cmd>Pick resume<cr>")
-vim.keymap.set("n", "<leader>fw", function()
-	MiniPick.builtin.grep({ tool = "rg", globs = grep_globs, pattern = vim.fn.expand("<cword>"), method = "plain" })
-end)
+vim.pack.add({ { src = "https://github.com/ibhagwan/fzf-lua" } })
+require("fzf-lua").setup({})
+wk.add({
+	{ "<leaderf", group = "[f]ind" },
+	{ "<leaderff", "<cmd>FzfLua files<cr>", desc = "[f]ile" },
+})
+--- find
+vim.keymap.set("n", "<leader>ff", "<cmd>FzfLua files<cr>")
+vim.keymap.set("n", "<leader>fg", "<cmd>FzfLua live_grep<cr>")
+vim.keymap.set("n", "<leader>fb", "<cmd>FzfLua buffers<cr>")
+vim.keymap.set("n", "<leader>fr", "<cmd>FzfLua resume<cr>")
+vim.keymap.set("n", "<leader>fq", "<cmd>FzfLua quickfix<cr>")
+vim.keymap.set("n", "<leader>fw", "<cmd>FzfLua grep_cword<cr>")
+vim.keymap.set("n", "<leader>/", "<cmd>FzfLua grep_curbuf<cr>")
+--- git
+vim.keymap.set("n", "<leader>gb", "<cmd>FzfLua git_blame<cr>")
+vim.keymap.set("n", "<leader>gs", "<cmd>FzfLua git_status<cr>")
+vim.keymap.set("n", "<leader>gS", "<cmd>FzfLua git_stash<cr>")
+--- search
+vim.keymap.set("n", "<leader>sk", "<cmd FzfLua keymaps<cr>")
+vim.keymap.set("n", "<leader>sh", "<cmd>FzfLua helptags<cr>")
 
 -----------------------
 --- better quickfix ---
@@ -331,13 +345,6 @@ ts.tryAttach = function()
 end
 require("bqf").setup({ preview = { border = "single", winblend = 0 } })
 
----------------------
---- keymap helper ---
----------------------
-vim.pack.add({ { src = gh("folke/which-key.nvim") } })
-local wk = require("which-key")
-wk.setup({ preset = "helix" })
-
 --------------------------
 --- general keymapping ---
 --------------------------
@@ -346,6 +353,8 @@ vim.keymap.set({ "i", "n" }, "<Down>", "<Nop>")
 vim.keymap.set({ "i", "n" }, "<Left>", "<Nop>")
 vim.keymap.set({ "i", "n" }, "<Right>", "<Nop>")
 vim.keymap.set("n", "<leader>q", "<cmd>copen<cr>")
+
+wk.setup({ preset = "helix" })
 
 vim.api.nvim_create_autocmd("TextYankPost", {
 	callback = function()
