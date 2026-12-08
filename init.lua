@@ -311,26 +311,26 @@ require("mini.surround").setup()
 --- finder ---
 --------------
 vim.pack.add({ { src = "https://github.com/ibhagwan/fzf-lua" } })
-require("fzf-lua").setup({})
+require("fzf-lua").setup({ ui_select = {} })
 wk.add({
-	{ "<leaderf", group = "[f]ind" },
-	{ "<leaderff", "<cmd>FzfLua files<cr>", desc = "[f]ile" },
+	{ "<leader>f", group = "[f]ind" },
+	{ "<leader>ff", "<cmd>FzfLua files<cr>", desc = "[f]iles" },
+	{ "<leader>fg", "<cmd>FzfLua live_grep<cr>", desc = "Live grep" },
+	{ "<leader>fb", "<cmd>FzfLua buffers<cr>", desc = "Buffers" },
+	{ "<leader>fr", "<cmd>FzfLua resume<cr>", desc = "Resume last picker" },
+	{ "<leader>fq", "<cmd>FzfLua quickfix<cr>", desc = "Quickfix list" },
+	{ "<leader>fw", "<cmd>FzfLua grep_cword<cr>", desc = "Grep word under cursor" },
+
+	{ "<leader>g", group = "[g]it" },
+	{ "<leader>gb", "<cmd>FzfLua git_blame<cr>", desc = "[b]lame" },
+	{ "<leader>gs", "<cmd>FzfLua git_status<cr>", desc = "[s]tatus" },
+	{ "<leader>gS", "<cmd>FzfLua git_stash<cr>", desc = "[S]tash" },
+
+	{ "<leader>s", group = "[s]earch" },
+	{ "<leader>sk", "<cmd>FzfLua keymaps<cr>", desc = "[k]eymaps" },
+	{ "<leader>sh", "<cmd>FzfLua helptags<cr>", desc = "[h]elp tags" },
 })
---- find
-vim.keymap.set("n", "<leader>ff", "<cmd>FzfLua files<cr>")
-vim.keymap.set("n", "<leader>fg", "<cmd>FzfLua live_grep<cr>")
-vim.keymap.set("n", "<leader>fb", "<cmd>FzfLua buffers<cr>")
-vim.keymap.set("n", "<leader>fr", "<cmd>FzfLua resume<cr>")
-vim.keymap.set("n", "<leader>fq", "<cmd>FzfLua quickfix<cr>")
-vim.keymap.set("n", "<leader>fw", "<cmd>FzfLua grep_cword<cr>")
 vim.keymap.set("n", "<leader>/", "<cmd>FzfLua grep_curbuf<cr>")
---- git
-vim.keymap.set("n", "<leader>gb", "<cmd>FzfLua git_blame<cr>")
-vim.keymap.set("n", "<leader>gs", "<cmd>FzfLua git_status<cr>")
-vim.keymap.set("n", "<leader>gS", "<cmd>FzfLua git_stash<cr>")
---- search
-vim.keymap.set("n", "<leader>sk", "<cmd>FzfLua keymaps<cr>")
-vim.keymap.set("n", "<leader>sh", "<cmd>FzfLua helptags<cr>")
 
 -----------------------
 --- better quickfix ---
