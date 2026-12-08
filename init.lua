@@ -329,7 +329,7 @@ vim.keymap.set("n", "<leader>gb", "<cmd>FzfLua git_blame<cr>")
 vim.keymap.set("n", "<leader>gs", "<cmd>FzfLua git_status<cr>")
 vim.keymap.set("n", "<leader>gS", "<cmd>FzfLua git_stash<cr>")
 --- search
-vim.keymap.set("n", "<leader>sk", "<cmd FzfLua keymaps<cr>")
+vim.keymap.set("n", "<leader>sk", "<cmd>FzfLua keymaps<cr>")
 vim.keymap.set("n", "<leader>sh", "<cmd>FzfLua helptags<cr>")
 
 -----------------------
