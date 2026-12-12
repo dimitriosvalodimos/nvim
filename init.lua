@@ -2,7 +2,6 @@ local g, opt = vim.g, vim.opt
 
 g.localmapleader = ","
 g.mapleader = " "
-
 opt.breakindent = true
 opt.cmdheight = 0
 opt.completeopt = { "menu", "menuone", "noselect", "fuzzy", "popup" }
@@ -12,25 +11,12 @@ opt.copyindent = true
 opt.cursorline = true
 opt.diffopt:append("linematch:80")
 opt.foldenable = false
-opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-opt.foldlevel = 99
-opt.foldmethod = "expr"
-opt.grepformat = "%f:%l:%c:%m"
-opt.grepprg = "rg --vimgrep --smart-case --hidden --glob '!node_modules' --glob '!.git' --glob '!dist' --glob '!build'"
 opt.ignorecase = true
 opt.inccommand = "split"
 opt.infercase = true
 opt.jumpoptions = "stack"
 opt.laststatus = 3
 opt.linebreak = true
-opt.list = true
-opt.listchars = {
-	tab = "│ ",
-	lead = "·",
-	trail = "·",
-	nbsp = "␣",
-}
-opt.matchpairs = "<:>,(:),{:},[:]"
 opt.number = true
 opt.preserveindent = true
 opt.pumheight = 8
@@ -38,7 +24,6 @@ opt.relativenumber = true
 opt.scrolloff = 8
 opt.shiftround = true
 opt.shiftwidth = 0
-opt.showbreak = "↪ "
 opt.sidescrolloff = 8
 opt.signcolumn = "yes"
 opt.smartcase = true
@@ -57,9 +42,6 @@ opt.title = true
 opt.undofile = true
 opt.undolevels = 10000
 opt.updatetime = 200
-opt.wildignore:append({ "*/node_modules/*", "*/dist/*", "*/build/*", "*/target/*", "*/.git/*" })
-opt.wildmode = "longest:full,full"
-opt.wildoptions:append("fuzzy")
 opt.wrap = false
 opt.writebackup = false
 
@@ -119,8 +101,6 @@ local parsers = {
 	"json5",
 	"lua",
 	"luadoc",
-	"markdown",
-	"markdown_inline",
 	"query",
 	"regex",
 	"sql",
@@ -165,7 +145,6 @@ blink.setup({})
 vim.pack.add({ gh("stevearc/oil.nvim") })
 require("oil").setup({
 	default_file_explorer = true,
-	columns = {},
 	view_options = {
 		show_hidden = true,
 	},
@@ -173,23 +152,15 @@ require("oil").setup({
 vim.keymap.set("n", "-", "<cmd>Oil<cr>")
 
 vim.pack.add({ gh("lewis6991/gitsigns.nvim") })
-require("gitsigns").setup({
+local gitsigns = require("gitsigns")
+gitsigns.setup({
 	on_attach = function(bufnr)
-		local gs = require("gitsigns")
 		local function map(lhs, rhs, desc)
 			vim.keymap.set("n", lhs, rhs, {
 				buffer = bufnr,
 				desc = desc,
 			})
 		end
-		wk.add({
-			{ "<leader>h", group = "hunk" },
-			{ "<leader>hs", gs.stage_hunk, desc = "stage" },
-			{ "<leader>hr", gs.reset_hunk, desc = "reset" },
-			{ "<leader>hp", gs.preview_hunk, desc = "preview" },
-			{ "<leader>hb", gs.blame_line, desc = "blame" },
-			{ "<leader>hd", gs.duffthis, desc = "diff" },
-		})
 		map("]h", function()
 			gs.nav_hunk("next")
 		end, "Next hunk")
@@ -227,7 +198,6 @@ require("conform").setup({
 		jsonc = { "biome", "prettier", stop_after_first = true },
 		css = { "prettier" },
 		html = { "prettier" },
-		markdown = { "prettier" },
 	},
 	default_format_opts = { lsp_format = "fallback" },
 	format_on_save = { timeout_ms = 1000 },
@@ -237,30 +207,15 @@ vim.pack.add({ gh("neovim/nvim-lspconfig") })
 local servers = {
 	"biome",
 	"codebook",
-	"css_variables",
 	"cssls",
 	"cssmodules_ls",
 	"eslint",
 	"gleam",
 	"html",
-	"jsonls",
 	"lua_ls",
-	"sqls",
 	"stylelint_lsp",
 	"tsc",
 }
-vim.api.nvim_create_autocmd("LspAttach", {
-	callback = function()
-		wk.add({
-			{ "g", group = "goto" },
-			{ "gd", ":FzfLua lsp_definition<cr>", desc = "definition" },
-			{ "grr", ":FzfLua lsp_references<cr>", desc = "references" },
-			{ "gri", ":FzfLua lsp_implementations<cr>", desc = "implementations" },
-			{ "gra", ":FzfLua lsp_code_actions<cr>", desc = "code actions", mode = { "n", "x" } },
-			{ "grd", ":FzfLua diagnostics_document<cr>", desc = "diagnostics" },
-		})
-	end,
-})
 vim.diagnostic.config({
 	virtual_text = { current_line = true },
 	severity_sort = true,
@@ -293,6 +248,20 @@ wk.add({
 	{ "<leader>s", group = "search" },
 	{ "<leader>sk", "<cmd>FzfLua keymaps<cr>", desc = "keymaps" },
 	{ "<leader>sh", "<cmd>FzfLua helptags<cr>", desc = "help tags" },
+
+	{ "g", group = "goto" },
+	{ "gd", ":FzfLua lsp_definition<cr>", desc = "definition" },
+	{ "grr", ":FzfLua lsp_references<cr>", desc = "references" },
+	{ "gri", ":FzfLua lsp_implementations<cr>", desc = "implementations" },
+	{ "gra", ":FzfLua lsp_code_actions<cr>", desc = "code actions", mode = { "n", "x" } },
+	{ "grd", ":FzfLua diagnostics_document<cr>", desc = "diagnostics" },
+
+	{ "<leader>h", group = "hunk" },
+	{ "<leader>hs", gitsigns.stage_hunk, desc = "stage" },
+	{ "<leader>hr", gitsigns.reset_hunk, desc = "reset" },
+	{ "<leader>hp", gitsigns.preview_hunk, desc = "preview" },
+	{ "<leader>hb", gitsigns.blame_line, desc = "blame" },
+	{ "<leader>hd", gitsigns.duffthis, desc = "diff" },
 })
 
 wk.setup({ preset = "helix", win = { border = "none" } })
