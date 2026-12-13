@@ -1,25 +1,15 @@
 local g, opt = vim.g, vim.opt
 
-g.localmapleader = ","
 g.mapleader = " "
-opt.breakindent = true
-opt.cmdheight = 0
-opt.completeopt = { "menu", "menuone", "noselect", "fuzzy", "popup" }
 opt.clipboard:append("unnamedplus")
 opt.confirm = true
-opt.copyindent = true
 opt.cursorline = true
-opt.diffopt:append("linematch:80")
 opt.foldenable = false
 opt.ignorecase = true
 opt.inccommand = "split"
-opt.infercase = true
 opt.jumpoptions = "stack"
 opt.laststatus = 3
-opt.linebreak = true
 opt.number = true
-opt.preserveindent = true
-opt.pumheight = 8
 opt.relativenumber = true
 opt.scrolloff = 8
 opt.shiftround = true
@@ -27,8 +17,6 @@ opt.shiftwidth = 0
 opt.sidescrolloff = 8
 opt.signcolumn = "yes"
 opt.smartcase = true
-opt.smarttab = true
-opt.smoothscroll = true
 opt.softtabstop = -1
 opt.spell = true
 opt.spelllang = { "en_us", "de" }
@@ -38,17 +26,14 @@ opt.splitkeep = "screen"
 opt.splitright = true
 opt.tabstop = 2
 opt.termguicolors = true
-opt.title = true
 opt.undofile = true
 opt.undolevels = 10000
 opt.updatetime = 200
 opt.wrap = false
 opt.writebackup = false
 
-require("vim._core.ui2").enable()
 vim.cmd("packadd cfilter")
 vim.cmd("packadd nohlsearch")
-vim.cmd("packadd matchit")
 vim.cmd("packadd nvim.difftool")
 
 local gh = function(repo)
@@ -226,12 +211,12 @@ local capabilities = blink.get_lsp_capabilities()
 vim.lsp.config("*", { capabilities = capabilities })
 
 wk.add({
-	{ "<leader>/", ":FzfLua grep_curbuf<cr>", desc = "current buffer" },
-
-	{ "<Up>", "<Nop>", mode = { "i", "n" } },
-	{ "<Down>", "<Nop>", mode = { "i", "n" } },
-	{ "<Left>", "<Nop>", mode = { "i", "n" } },
-	{ "<Right>", "<Nop>", mode = { "i", "n" } },
+	{ "g", group = "goto" },
+	{ "gd", ":FzfLua lsp_definitions<cr>", desc = "definition" },
+	{ "grr", ":FzfLua lsp_references<cr>", desc = "references" },
+	{ "gri", ":FzfLua lsp_implementations<cr>", desc = "implementations" },
+	{ "gra", ":FzfLua lsp_code_actions<cr>", desc = "code actions", mode = { "n", "x" } },
+	{ "grd", ":FzfLua diagnostics_document<cr>", desc = "diagnostics" },
 
 	{ "<leader>f", group = "find" },
 	{ "<leader>ff", "<cmd>FzfLua files<cr>", desc = "files" },
@@ -239,6 +224,8 @@ wk.add({
 	{ "<leader>fb", "<cmd>FzfLua buffers<cr>", desc = "buffers" },
 	{ "<leader>fr", "<cmd>FzfLua resume<cr>", desc = "resume" },
 	{ "<leader>fw", "<cmd>FzfLua grep_cword<cr>", desc = "word under cursor" },
+
+	{ "<leader>/", ":FzfLua grep_curbuf<cr>", desc = "current buffer" },
 
 	{ "<leader>g", group = "git" },
 	{ "<leader>gb", "<cmd>FzfLua git_blame<cr>", desc = "blame" },
@@ -248,13 +235,6 @@ wk.add({
 	{ "<leader>s", group = "search" },
 	{ "<leader>sk", "<cmd>FzfLua keymaps<cr>", desc = "keymaps" },
 	{ "<leader>sh", "<cmd>FzfLua helptags<cr>", desc = "help tags" },
-
-	{ "g", group = "goto" },
-	{ "gd", ":FzfLua lsp_definition<cr>", desc = "definition" },
-	{ "grr", ":FzfLua lsp_references<cr>", desc = "references" },
-	{ "gri", ":FzfLua lsp_implementations<cr>", desc = "implementations" },
-	{ "gra", ":FzfLua lsp_code_actions<cr>", desc = "code actions", mode = { "n", "x" } },
-	{ "grd", ":FzfLua diagnostics_document<cr>", desc = "diagnostics" },
 
 	{ "<leader>h", group = "hunk" },
 	{ "<leader>hs", gitsigns.stage_hunk, desc = "stage" },
