@@ -40,6 +40,11 @@ local gh = function(repo)
 	return "https://github.com/" .. repo
 end
 
+vim.pack.add({ gh("silentium-theme/silentium.nvim") })
+local silentium = require("silentium")
+silentium.setup({ accent = silentium.accents.yellow })
+vim.cmd("colorscheme silentium")
+
 vim.api.nvim_create_autocmd("PackChanged", {
 	callback = function(ev)
 		local name = ev.data.spec.name

@@ -46,6 +46,10 @@
       "rev": "a4f13bead0adbae0744ed8b9920144c9852e8a0f",
       "src": "https://github.com/stevearc/oil.nvim"
     },
+    "silentium.nvim": {
+      "rev": "c2c691773492b9a4a339b89628abd85c22e9b070",
+      "src": "https://github.com/silentium-theme/silentium.nvim"
+    },
     "which-key.nvim": {
       "rev": "3aab2147e74890957785941f0c1ad87d0a44c15a",
       "src": "https://github.com/folke/which-key.nvim"
