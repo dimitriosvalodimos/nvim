@@ -91,6 +91,7 @@ local parsers = {
 	"json5",
 	"lua",
 	"luadoc",
+	"python",
 	"query",
 	"regex",
 	"sql",
@@ -130,7 +131,26 @@ local wk = require("which-key")
 
 vim.pack.add({ { src = gh("Saghen/blink.cmp"), version = "v1.10.2" } })
 local blink = require("blink.cmp")
-blink.setup({})
+blink.setup({
+	keymap = {
+		preset = "enter",
+		["<Esc>"] = { "cancel", "fallback" },
+		["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+		["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+	},
+	completion = {
+		list = {
+			selection = {
+				preselect = false,
+				auto_insert = false,
+			},
+		},
+		ghost_text = {
+			enabled = true,
+			show_without_menu = false,
+		},
+	},
+})
 
 vim.pack.add({ gh("stevearc/oil.nvim") })
 require("oil").setup({
@@ -188,6 +208,7 @@ require("conform").setup({
 		jsonc = { "biome", "prettier", stop_after_first = true },
 		css = { "prettier" },
 		html = { "prettier" },
+		python = { "ruff_format", "ruff_organize_imports", "ruff_fix" },
 	},
 	default_format_opts = { lsp_format = "fallback" },
 	format_on_save = { timeout_ms = 1000 },
@@ -203,8 +224,10 @@ local servers = {
 	"gleam",
 	"html",
 	"lua_ls",
+	"ruff",
 	"stylelint_lsp",
 	"tsc",
+	"ty",
 }
 vim.diagnostic.config({
 	virtual_text = { current_line = true },
