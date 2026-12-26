@@ -134,7 +134,6 @@ local blink = require("blink.cmp")
 blink.setup({
 	keymap = {
 		preset = "enter",
-		["<Esc>"] = { "cancel", "fallback" },
 		["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
 		["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
 	},
