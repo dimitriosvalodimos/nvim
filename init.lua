@@ -40,10 +40,18 @@ local gh = function(repo)
 	return "https://github.com/" .. repo
 end
 
-vim.pack.add({ gh("silentium-theme/silentium.nvim") })
-local silentium = require("silentium")
-silentium.setup({ accent = silentium.accents.yellow })
-vim.cmd("colorscheme silentium")
+vim.api.nvim_create_autocmd("ColorScheme", {
+	callback = function()
+		for _, group in ipairs({ "Normal", "NormalNC", "EndOfBuffer" }) do
+			local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+			hl.bg = nil
+			hl.ctermbg = nil
+			vim.api.nvim_set_hl(0, group, hl)
+		end
+	end,
+})
+
+vim.cmd("colorscheme default")
 
 vim.api.nvim_create_autocmd("PackChanged", {
 	callback = function(ev)
@@ -197,17 +205,18 @@ vim.pack.add({ gh("stevearc/conform.nvim") })
 require("conform").setup({
 	formatters = { biome = { require_cwd = true } },
 	formatters_by_ft = {
-		lua = { "stylua" },
+		css = { "prettier" },
 		gleam = { "gleam" },
+		go = { "goimports-reviser", "gofumpt" },
+		html = { "prettier" },
 		javascript = { "biome", "prettier", stop_after_first = true },
 		javascriptreact = { "biome", "prettier", stop_after_first = true },
-		typescript = { "biome", "prettier", stop_after_first = true },
-		typescriptreact = { "biome", "prettier", stop_after_first = true },
 		json = { "biome", "prettier", stop_after_first = true },
 		jsonc = { "biome", "prettier", stop_after_first = true },
-		css = { "prettier" },
-		html = { "prettier" },
+		lua = { "stylua" },
 		python = { "ruff_format", "ruff_organize_imports", "ruff_fix" },
+		typescript = { "biome", "prettier", stop_after_first = true },
+		typescriptreact = { "biome", "prettier", stop_after_first = true },
 	},
 	default_format_opts = { lsp_format = "fallback" },
 	format_on_save = { timeout_ms = 1000 },
@@ -221,6 +230,7 @@ local servers = {
 	"cssmodules_ls",
 	"eslint",
 	"gleam",
+	"gopls",
 	"html",
 	"lua_ls",
 	"ruff",
